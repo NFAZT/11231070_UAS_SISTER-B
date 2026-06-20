@@ -11,8 +11,8 @@
 
 **Tautan Penting**
 
-* **Repository** :
-* **Link Video Demo** :
+* **Repository** :  [https://github.com/NFAZT/11231070_UAS_SISTER-B.git]
+* **Link Video Demo** : [https://youtu.be/6qT3OAgnSuI]
 
 ---
 
