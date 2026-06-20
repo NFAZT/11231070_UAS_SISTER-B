@@ -1,0 +1,3 @@
+-- Schema ringkas untuk laporan
+-- processed_events: menyimpan event unik berdasarkan (topic, event_id)
+-- stats: counter received, unique_processed, duplicate_dropped

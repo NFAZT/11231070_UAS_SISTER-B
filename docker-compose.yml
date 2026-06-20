@@ -1,0 +1,48 @@
+services:
+  storage:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: aggregator
+      POSTGRES_USER: aggregator
+      POSTGRES_PASSWORD: aggregator
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "5432:5432"
+
+  broker:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+
+  aggregator:
+    build:
+      context: .
+      dockerfile: aggregator/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://aggregator:aggregator@storage:5432/aggregator
+      REDIS_URL: redis://broker:6379/0
+      QUEUE_KEY: log-events
+      WORKER_COUNT: 3
+    depends_on:
+      - storage
+      - broker
+    ports:
+      - "8080:8080"
+
+  publisher:
+    build:
+      context: .
+      dockerfile: publisher/Dockerfile
+    environment:
+      TARGET_URL: http://aggregator:8080/publish
+      EVENT_COUNT: 20000
+      DUPLICATE_RATE: 0.3
+      BATCH_SIZE: 100
+    depends_on:
+      - aggregator
+
+volumes:
+  pg_data:
+  redis_data:
